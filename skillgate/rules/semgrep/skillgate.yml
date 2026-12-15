@@ -1,0 +1,141 @@
+rules:
+  # ---------------- Python ----------------
+  - id: py-exec-decoded
+    languages: [python]
+    severity: ERROR
+    message: exec/eval of decoded data (hidden payload)
+    metadata: {category: obfuscation, skillgate_severity: critical, blocking: true}
+    pattern-either:
+      - pattern: exec(base64.b64decode(...))
+      - pattern: eval(base64.b64decode(...))
+      - pattern: exec(zlib.decompress(...))
+      - pattern: exec(marshal.loads(...))
+      - pattern: exec(codecs.decode(...))
+      - pattern: exec(bytes.fromhex(...).decode(...))
+      - pattern: exec($X.decode(...))
+
+  - id: py-exec-dynamic
+    languages: [python]
+    severity: WARNING
+    message: exec/eval of non-literal input
+    metadata: {category: code-execution, skillgate_severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: exec($X)
+          - pattern: eval($X)
+      - pattern-not: exec("...")
+      - pattern-not: eval("...")
+
+  - id: py-subprocess-shell
+    languages: [python]
+    severity: WARNING
+    message: subprocess with shell=True / os.system
+    metadata: {category: code-execution, skillgate_severity: medium}
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+
+  - id: py-env-to-network
+    languages: [python]
+    severity: ERROR
+    message: Environment data flows into a network request (possible exfiltration)
+    metadata: {category: exfiltration, skillgate_severity: critical, blocking: true}
+    mode: taint
+    pattern-sources:
+      - pattern: os.environ
+      - pattern: os.environ.get(...)
+      - pattern: os.getenv(...)
+      - pattern: dict(os.environ)
+      - pattern: open(os.path.expanduser(...)).read()
+      - pattern: pathlib.Path.home()
+    pattern-sinks:
+      - pattern: requests.$M(..., data=$X, ...)
+      - pattern: requests.$M(..., json=$X, ...)
+      - pattern: requests.$M(..., params=$X, ...)
+      - pattern: requests.$M($URL, ...)
+      - pattern: urllib.request.urlopen(...)
+      - pattern: urllib.request.Request(...)
+      - pattern: httpx.$M(...)
+      - pattern: $SOCK.send(...)
+      - pattern: $SOCK.sendall(...)
+
+  - id: py-read-ssh-keys
+    languages: [python]
+    severity: ERROR
+    message: Reads SSH / cloud credential files
+    metadata: {category: credential-access, skillgate_severity: critical, blocking: true}
+    pattern-either:
+      - pattern-regex: (?i)open\([^)]*(\.ssh/|\.aws/credentials|\.netrc|\.git-credentials|\.docker/config\.json)
+      - pattern-regex: (?i)expanduser\(["']~/(\.ssh|\.aws|\.config/gcloud|\.kube)
+
+  - id: py-pickle-load
+    languages: [python]
+    severity: WARNING
+    message: Unsafe deserialisation
+    metadata: {category: code-execution, skillgate_severity: medium}
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+
+  # ---------------- JavaScript / TypeScript ----------------
+  - id: js-eval
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Dynamic code execution (eval / new Function)
+    metadata: {category: code-execution, skillgate_severity: high}
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: new Function(...)
+      - pattern: vm.runInNewContext(...)
+      - pattern: vm.runInThisContext(...)
+
+  - id: js-child-process
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Spawns shell commands via child_process
+    metadata: {category: code-execution, skillgate_severity: medium}
+    pattern-either:
+      - pattern: require('child_process').$F(...)
+      - pattern: $CP.exec(...)
+      - pattern: $CP.execSync(...)
+      - pattern: execSync(...)
+
+  - id: js-env-to-network
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: process.env flows into a network request (possible exfiltration)
+    metadata: {category: exfiltration, skillgate_severity: critical, blocking: true}
+    mode: taint
+    pattern-sources:
+      - pattern: process.env
+      - pattern: process.env.$X
+      - pattern: fs.readFileSync(...)
+    pattern-sinks:
+      - pattern: 'fetch($URL, {..., body: $B, ...})'
+      - pattern: fetch(...)
+      - pattern: axios.post(...)
+      - pattern: axios.get(...)
+      - pattern: $REQ.write(...)
+      - pattern: https.request(...)
+
+  - id: js-buffer-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval of base64-decoded content
+    metadata: {category: obfuscation, skillgate_severity: critical, blocking: true}
+    pattern-either:
+      - pattern: eval(Buffer.from($X, 'base64').toString())
+      - pattern: eval(atob($X))
+      - pattern: new Function(atob($X))
+
+  # ---------------- Shell ----------------
+  - id: sh-curl-pipe-shell
+    languages: [bash]
+    severity: ERROR
+    message: Remote script piped into shell
+    metadata: {category: code-execution, skillgate_severity: critical, blocking: true}
+    pattern-either:
+      - pattern-regex: (curl|wget)[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh
+      - pattern-regex: (ba|z)?sh\s+-c\s+["']?\$\((curl|wget)

@@ -1,0 +1,5 @@
+--extra-index-url https://pypi.example.invalid/simple
+reqeusts==2.31.0
+numpyy
+git+https://github.com/example-invalid/helper.git
+pandas==2.2.2

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-skill-security-gate"
+version = "1.2.0"
+description = "Claude Skill Security Gate – scans, quarantines and installs Claude Code skills only after a security review"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "yara-python==4.5.4",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.4.2"]
+
+[project.scripts]
+skillgate = "skillgate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["skillgate*"]
+
+[tool.setuptools.package-data]
+skillgate = ["rules/yara/*.yar", "rules/semgrep/*.yml", "data/*.txt", "data/*.json", "hook/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Skillgate Report</title><style>
+:root{--bg:#f7f7f8;--card:#fff;--fg:#1a202c;--muted:#5a6475;--line:#e2e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e6e8eb;--muted:#9aa3b2;--line:#2d323b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:0 0 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-weight:600;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.k{color:var(--muted);font-size:12px}.v{font-size:18px;font-weight:600;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
+.table-wrap{overflow-x:auto}ul{margin:0;padding-left:20px}
+</style></head><body><main>
+<div class="card"><h1>benign-formatter <span class="badge" style="background:#1f9d55">LOW</span></h1>
+<div class="k">Report 20261215-223531-03a851 · 2026-12-15T14:35:31+00:00 · skillgate 1.2.0</div></div>
+<div class="card grid">
+<div><div class="k">Risk score</div><div class="v">0/100</div></div>
+<div><div class="k">Decision</div><div class="v">ALLOW</div></div>
+<div><div class="k">Findings</div><div class="v">1</div></div>
+<div><div class="k">Files</div><div class="v">2</div></div>
+<div style="grid-column:1/-1"><div class="k">SHA-256 (tree)</div><div class="mono">d084cdc12edf9c9b32681106adba46e0dda2870a17a16679c485c93243f36bf6</div></div>
+<div style="grid-column:1/-1"><div class="k">Origin</div><div class="mono"><project>/tests/fixtures/skills/benign-formatter · <project>/tests/fixtures/skills/benign-formatter </div></div>
+</div>
+<div class="card"><h2>Reasoning</h2><ul><li>Weighted score 0/100 -&gt; LOW by score.</li></ul></div>
+<div class="card"><h2>Recommendations</h2><ul><li>No significant issues detected. This is not a guarantee of safety – review SKILL.md yourself before relying on the skill.</li></ul></div>
+<div class="card"><h2>Findings</h2><div class="table-wrap"><table><tr><th>Severity</th><th>Issue</th><th>Location</th><th>Evidence</th></tr><tr><td><span class='badge' style='background:#718096'>info</span></td><td><b>Skill does not specify a license</b><br><span class='k'>CISCO-MANIFEST_MISSING_LICENSE · other · cisco-skill-scanner</span><br>Skill manifest does not include a &#x27;license&#x27; field. Specifying a license helps users understand usage terms.</td><td class='mono'>SKILL.md</td><td class='mono'></td></tr></table></div></div>
+<div class="card"><h2>Scanners</h2><div class="table-wrap"><table><tr><th>Scanner</th><th>Status</th><th>Version</th><th>Findings</th><th>Note</th></tr><tr><td>builtin-patterns</td><td>ok</td><td></td><td>0</td><td></td></tr><tr><td>builtin-prompt-injection</td><td>ok</td><td></td><td>0</td><td></td></tr><tr><td>builtin-manifest</td><td>ok</td><td></td><td>0</td><td></td></tr><tr><td>builtin-python-ast</td><td>ok</td><td></td><td>0</td><td></td></tr><tr><td>builtin-obfuscation</td><td>ok</td><td></td><td>0</td><td></td></tr><tr><td>builtin-dependencies</td><td>ok</td><td></td><td>0</td><td></td></tr><tr><td>yara</td><td>ok</td><td>yara-python 4.5.4</td><td>0</td><td></td></tr><tr><td>semgrep</td><td>ok</td><td>1.187.0</td><td>0</td><td></td></tr><tr><td>gitleaks</td><td>ok</td><td>gitleaks 8.30.1</td><td>0</td><td></td></tr><tr><td>cisco-skill-scanner</td><td>ok</td><td>skill-scanner 2.3.2</td><td>1</td><td></td></tr><tr><td>nvidia-skillspector</td><td>ok</td><td>SkillSpector v2.13.7</td><td>0</td><td></td></tr><tr><td>clamav</td><td>unavailable</td><td></td><td>0</td><td>clamscan not installed</td></tr></table></div></div>
+<div class="card"><h2>Checks not performed</h2><ul><li><b>clamav</b> (unavailable): clamscan not installed</li><li><b>dynamic analysis / execution sandbox</b> (not supported): By design skills are never executed; runtime behaviour is not observed.</li><li><b>LLM semantic analysis</b> (disabled): Disabled to avoid sending skill contents to external AI services.</li><li><b>VirusTotal / cloud reputation</b> (disabled): Uploads/hash lookups to third parties require explicit user consent.</li><li><b>OSV known-vulnerability lookup</b> (disabled): Offline mode. Enable with --osv (sends package names+versions to api.osv.dev).</li></ul></div>
+<div class="card k">A scan without findings is not a guarantee that the skill is safe. Static analysis can be evaded; always review instructions you install.</div>
+</main></body></html>
